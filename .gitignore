@@ -61,3 +61,11 @@ Thumbs.db
 *.tmp
 *.temp
 
+# Отладка пайплайна и MLflow (локальные прогоны)
+business_support/debug_runs/
+business_support/mlruns/
+
+# Результаты курсовой по классическому ML
+ml_coursework/outputs/
+ml_coursework/models/
+
