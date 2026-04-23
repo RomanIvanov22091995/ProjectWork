@@ -1,0 +1,46 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    restart: unless-stopped
+
+  credit-default-api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: credit-default-api
+    depends_on:
+      - rabbitmq
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      PREDICT_QUEUE: predict_requests
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+
+  prediction-worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: prediction-worker
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      - rabbitmq
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      PREDICT_QUEUE: predict_requests
+    restart: unless-stopped
+
+  log-emulator:
+    image: nginx:stable-alpine
+    container_name: log-emulator
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
